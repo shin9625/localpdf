@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#3730a3" />
+    </linearGradient>
+    <linearGradient id="badge" x1="288" y1="288" x2="464" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <!-- White document with folded top-right corner -->
+  <path
+    d="M144 96h148l76 76v224c0 17.673-14.327 32-32 32H144c-17.673 0-32-14.327-32-32V128c0-17.673 14.327-32 32-32z"
+    fill="#ffffff"
+  />
+  <!-- Folded corner flap -->
+  <path d="M292 96v56c0 11.046 8.954 20 20 20h56L292 96z" fill="#c7d2fe" />
+  <!-- Document content lines -->
+  <rect x="156" y="216" width="132" height="22" rx="11" fill="#4f46e5" />
+  <rect x="156" y="264" width="168" height="18" rx="9" fill="#94a3b8" />
+  <rect x="156" y="304" width="124" height="18" rx="9" fill="#cbd5e1" />
+  <rect x="156" y="344" width="96" height="18" rx="9" fill="#cbd5e1" />
+  <!-- Local privacy emerald shield/lock badge -->
+  <circle cx="364" cy="364" r="88" fill="#312e81" />
+  <circle cx="364" cy="364" r="74" fill="url(#badge)" />
+  <path
+    d="M342 358v-14c0-12.15 9.85-22 22-22s22 9.85 22 22v14"
+    stroke="#ffffff"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+  <rect x="328" y="356" width="72" height="52" rx="12" fill="#ffffff" />
+  <circle cx="364" cy="382" r="8" fill="#059669" />
+</svg>

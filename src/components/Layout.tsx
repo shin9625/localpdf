@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  CheckCircle2,
+  Download,
   FileText,
   Languages,
   Menu,
@@ -19,6 +21,10 @@ export interface LayoutProps {
   onSelectTool: (tool: ToolId) => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  canInstall?: boolean;
+  isInstalling?: boolean;
+  onInstallApp?: () => void;
+  isOfflineReady?: boolean;
   children: ReactNode;
 }
 
@@ -27,6 +33,10 @@ export function Layout({
   onSelectTool,
   theme,
   onToggleTheme,
+  canInstall = false,
+  isInstalling = false,
+  onInstallApp,
+  isOfflineReady = false,
   children,
 }: LayoutProps) {
   const { locale, toggleLocale, t } = useI18n();
@@ -147,8 +157,22 @@ export function Layout({
               </div>
             </div>
 
-            {/* Right Controls: Language & Theme */}
+            {/* Right Controls: PWA Install (when eligible), Language & Theme */}
             <div className="flex shrink-0 items-center gap-2">
+              {canInstall && onInstallApp && (
+                <button
+                  type="button"
+                  onClick={onInstallApp}
+                  disabled={isInstalling}
+                  aria-label={t('app.installApp')}
+                  title={t('app.installAppTooltip')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/90 bg-indigo-50/80 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 transition-colors hover:border-indigo-300 hover:bg-indigo-100/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-wait disabled:opacity-60 sm:px-3 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:border-indigo-400/60 dark:hover:bg-indigo-500/25"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t('app.installApp')}</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={toggleLocale}
@@ -198,9 +222,15 @@ export function Layout({
               {' · '}
               {t('app.footer')}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500">
-              {t('app.privacyShort')}
-            </p>
+            <div className="flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
+              {isOfflineReady && (
+                <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('app.offlineBadge')}
+                </span>
+              )}
+              <span>{t('app.privacyShort')}</span>
+            </div>
           </div>
         </footer>
       </div>

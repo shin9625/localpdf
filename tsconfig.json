@@ -22,7 +22,7 @@
     "noUncheckedIndexedAccess": false,
 
     /* Global types */
-    "types": ["vite/client", "vitest/globals"]
+    "types": ["vite/client", "vitest/globals", "vite-plugin-pwa/client"]
   },
   "include": ["src", "vite.config.ts", "vitest.config.ts"]
 }

@@ -2,13 +2,14 @@ import {
   Component,
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ErrorInfo,
   type ReactNode,
 } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { Layout, type ThemeMode } from './components/Layout';
-import { ToastProvider } from './components/Toast';
+import { ToastProvider, useToast } from './components/Toast';
 import { ConvertTool } from './components/tools/ConvertTool';
 import { ExtractTextTool } from './components/tools/ExtractTextTool';
 import { MergeTool } from './components/tools/MergeTool';
@@ -21,6 +22,12 @@ import { I18nProvider, useI18n } from './i18n/useI18n';
 import type { ToolId } from './types/pdf';
 
 const THEME_STORAGE_KEY = 'localpdf-theme';
+
+interface BeforeInstallPromptEvent extends Event {
+  readonly platforms: string[];
+  readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+  prompt: () => Promise<void>;
+}
 
 const VALID_TOOL_IDS: ReadonlySet<string> = new Set<ToolId>([
   'merge',
@@ -64,6 +71,19 @@ function getInitialTool(): ToolId {
     return hash;
   }
   return 'merge';
+}
+
+function isRunningStandalone(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  if (typeof window.matchMedia === 'function') {
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      return true;
+    }
+  }
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return nav.standalone === true;
 }
 
 interface ToolErrorBoundaryProps {
@@ -165,8 +185,17 @@ function renderActiveTool(activeTool: ToolId): ReactNode {
 
 function AppShell() {
   const { locale, t } = useI18n();
+  const toast = useToast();
   const [activeTool, setActiveTool] = useState<ToolId>(getInitialTool);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalling, setIsInstalling] = useState(false);
+  const [isOfflineReady, setIsOfflineReady] = useState(false);
+
+  const installedToastShownRef = useRef(false);
+  const offlineToastShownRef = useRef(false);
+  const tRef = useRef(t);
+  tRef.current = t;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -182,6 +211,80 @@ function AppShell() {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || isRunningStandalone()) {
+      return;
+    }
+
+    const handleBeforeInstallPrompt = (event: Event) => {
+      const promptEvent = event as BeforeInstallPromptEvent;
+      if (typeof promptEvent.prompt !== 'function') {
+        return;
+      }
+      promptEvent.preventDefault();
+      installedToastShownRef.current = false;
+      setInstallPrompt(promptEvent);
+    };
+
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+      setIsInstalling(false);
+      if (!installedToastShownRef.current) {
+        installedToastShownRef.current = true;
+        toast.success(tRef.current('app.installed'));
+      }
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, [toast]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+      return;
+    }
+
+    const sw = navigator.serviceWorker;
+    let active = true;
+
+    if (sw.controller) {
+      setIsOfflineReady(true);
+    }
+
+    const handleControllerChange = () => {
+      if (!active) {
+        return;
+      }
+      setIsOfflineReady(true);
+      if (!offlineToastShownRef.current) {
+        offlineToastShownRef.current = true;
+        toast.info(tRef.current('app.offlineReady'));
+      }
+    };
+
+    sw.addEventListener('controllerchange', handleControllerChange);
+
+    sw.ready
+      .then(() => {
+        if (active) {
+          setIsOfflineReady(true);
+        }
+      })
+      .catch(() => {
+        // Ignore service worker readiness errors in unsupported contexts
+      });
+
+    return () => {
+      active = false;
+      sw.removeEventListener('controllerchange', handleControllerChange);
+    };
+  }, [toast]);
+
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
@@ -195,12 +298,36 @@ function AppShell() {
     }
   }, []);
 
+  const handleInstallApp = useCallback(async () => {
+    if (!installPrompt || isInstalling) {
+      return;
+    }
+    setIsInstalling(true);
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      setInstallPrompt(null);
+      if (choice.outcome === 'accepted' && !installedToastShownRef.current) {
+        installedToastShownRef.current = true;
+        toast.success(t('app.installed'));
+      }
+    } catch {
+      // Ignore user cancellation or browser prompt errors
+    } finally {
+      setIsInstalling(false);
+    }
+  }, [installPrompt, isInstalling, t, toast]);
+
   return (
     <Layout
       activeTool={activeTool}
       onSelectTool={handleSelectTool}
       theme={theme}
       onToggleTheme={handleToggleTheme}
+      canInstall={installPrompt !== null}
+      isInstalling={isInstalling}
+      onInstallApp={handleInstallApp}
+      isOfflineReady={isOfflineReady}
     >
       <ToolErrorBoundary
         resetKey={activeTool}

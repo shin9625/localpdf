@@ -23,6 +23,12 @@ const ja = {
   'app.errorBoundary.description':
     'ツールの表示中にエラーが発生しました。再試行するか、別のファイルでお試しください。',
   'app.errorBoundary.retry': '再試行',
+  'app.installApp': 'アプリをインストール',
+  'app.installAppTooltip':
+    'LocalPDFをデバイスに追加してオフラインでもすぐ使えます',
+  'app.offlineReady': 'オフライン利用の準備ができました',
+  'app.offlineBadge': 'オフライン対応',
+  'app.installed': 'LocalPDFをインストールしました',
 
   // Navigation groups & tools
   'nav.group.organize': '結合・分割・整理',
@@ -299,6 +305,12 @@ const en: Record<TranslationKey, string> = {
   'app.errorBoundary.description':
     'An unexpected error occurred while rendering this tool. Please try again or choose another file.',
   'app.errorBoundary.retry': 'Try Again',
+  'app.installApp': 'Install App',
+  'app.installAppTooltip':
+    'Install LocalPDF on your device for instant offline access',
+  'app.offlineReady': 'Ready to work offline',
+  'app.offlineBadge': 'Offline Ready',
+  'app.installed': 'LocalPDF has been installed',
 
   // Navigation groups & tools
   'nav.group.organize': 'Organize',
